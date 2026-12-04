@@ -6,7 +6,7 @@ export async function POST(req: NextRequest) {
   try {
     const { email, password } = await req.json();
     const user = await autenticar(email, password);
-    const token = signToken({ sub: user.id, role: user.role });
+    const token = await signToken({ sub: user.id, role: user.role });
 
     const res = NextResponse.json({ user });
     
