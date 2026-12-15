@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# produtosTec
 
-## Getting Started
+Projeto de conclusão de curso (UMC) em desenvolvimento: a base de um sistema
+com cadastro e login de usuários e áreas protegidas por nível de acesso
+(`USER`, `MODERATOR` e `ADMIN`).
 
-First, run the development server:
+## Tecnologias
+
+- [Next.js](https://nextjs.org) (App Router) e React
+- TypeScript
+- Tailwind CSS
+- Prisma com MySQL/MariaDB
+- Autenticação com JWT (cookie `token`) e senhas com hash bcrypt
+
+## Como rodar localmente
+
+Pré-requisitos: Node.js e um banco MySQL/MariaDB (ou Docker, usando o
+`docker-compose.yml` do projeto).
 
 ```bash
+# 1. Instale as dependências
+npm install
+
+# 2. Configure o ambiente
+cp .env.example .env
+# preencha os valores no .env (veja a lista abaixo)
+
+# 3. (Opcional) Suba o banco com Docker
+docker compose up -d
+
+# 4. Gere o client do Prisma e aplique as migrations
+npx prisma generate
+npx prisma migrate dev
+
+# 5. Rode o servidor de desenvolvimento
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [http://localhost:3000](http://localhost:3000) no navegador.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Outros comandos: `npm run build` (build de produção), `npm start` (servidor
+de produção) e `npm run lint`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Variáveis de ambiente
 
-## Learn More
+Veja o `.env.example` para a lista completa (apenas os nomes, sem valores):
 
-To learn more about Next.js, take a look at the following resources:
+- `JWT_SECRET` — segredo que assina os tokens de login.
+- `DATABASE_URL` — conexão usada pelo Prisma nas migrations
+  (`prisma7.config.ts`).
+- `DATABASE_HOST`, `DATABASE_USER`, `DATABASE_PASSWORD` e `DATABASE_NAME` —
+  conexão usada pela aplicação em tempo de execução (`src/lib/prisma.ts`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+O `docker-compose.yml` define as próprias variáveis do banco
+(`MYSQL_ROOT_PASSWORD` e `MYSQL_DATABASE`); ajuste os valores lá e no `.env`
+para que combinem. Nunca commite o `.env` preenchido.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Estrutura principal
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/app/` — páginas (`/`, `/login`, `/register`, `/dashboard`, `/admin`)
+  e rotas de API de autenticação (`src/app/api/auth/`).
+- `src/proxy.ts` — protege `/dashboard` e `/admin`; `/admin` exige nível
+  `ADMIN`.
+- `src/services/` — regras de negócio (usuários).
+- `src/lib/` — infraestrutura (Prisma, JWT e hash de senha).
+- `prisma/` — schema e migrations do banco.

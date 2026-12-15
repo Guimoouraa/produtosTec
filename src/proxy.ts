@@ -18,12 +18,13 @@ export async function proxy(req: NextRequest) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
 
-    try {
-    // Antes: const payload = verifyToken(token);
-    const payload = await verifyToken(token); // Linha alterada
+  try {
+    const payload = await verifyToken(token);
 
     for (const [rota, niveis] of Object.entries(ROTAS_POR_NIVEL)) {
-      // ...
+      if (pathname.startsWith(rota) && !niveis.includes(payload.role)) {
+        return NextResponse.redirect(new URL("/dashboard", req.url));
+      }
     }
     return NextResponse.next();
   } catch {
